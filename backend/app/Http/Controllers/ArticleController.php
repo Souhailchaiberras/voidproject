@@ -65,28 +65,27 @@ class ArticleController extends Controller
      * Search articles.
      */
     public function search(Request $request)
-    {
-        $query = $request->input('q');
+{
+    $query = $request->input('q');
 
-        if (!$query) {
-            return response()->json([]);
-        }
-
-        $articles = DB::select(
-            "SELECT * FROM articles WHERE title LIKE '%" . $query . "%'"
-        );
-
-        $results = array_map(function ($article) {
-            return [
-                'id' => $article->id,
-                'title' => $article->title,
-                'content' => substr($article->content, 0, 200),
-                'published_at' => $article->published_at,
-            ];
-        }, $articles);
-
-        return response()->json($results);
+    if (!$query) {
+        return response()->json([]);
     }
+
+    
+    $articles = Article::where('title', 'LIKE', '%' . $query . '%')->get();
+
+    $results = $articles->map(function ($article) {
+        return [
+            'id' => $article->id,
+            'title' => $article->title,
+            'content' => substr($article->content, 0, 200),
+            'published_at' => $article->published_at,
+        ];
+    });
+
+    return response()->json($results);
+}
 
     /**
      * Store a newly created article.
