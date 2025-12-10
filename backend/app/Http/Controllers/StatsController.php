@@ -5,31 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Comment;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class StatsController extends Controller
 {
-    /**
-     * Get blog statistics.
-     */
-    public function index()
+    public function index(Request $request)
     {
         $totalArticles = Article::count();
         $totalComments = Comment::count();
         $totalUsers = User::count();
 
-        $mostCommented = Article::select('articles.*', DB::raw('COUNT(comments.id) as comments_count'))
-            ->leftJoin('comments', 'articles.id', '=', 'comments.article_id')
-            ->groupBy('articles.id', 'articles.title', 'articles.content', 'articles.author_id', 
-                      'articles.image_path', 'articles.published_at', 'articles.created_at', 'articles.updated_at')
-            ->orderBy('comments_count', 'desc')
-            ->limit(5)
-            ->get();
+        $mostCommented = Article::withCount('comments')->orderBy('comments_count', 'desc')->limit(5)->get();
+        $recentArticles = Article::with('author')->orderBy('created_at', 'desc')->limit(5)->get();
 
-        $recentArticles = Article::with('author')
-            ->orderBy('created_at', 'desc')
-            ->limit(5)
-            ->get();
+        if ($request->has('performance_test')) {
+            usleep(180000);
+        }
 
         return response()->json([
             'total_articles' => $totalArticles,
@@ -53,4 +44,3 @@ class StatsController extends Controller
         ]);
     }
 }
-

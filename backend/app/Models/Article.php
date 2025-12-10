@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\User;
+use App\Models\Comment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -32,7 +34,7 @@ class Article extends Model
     ];
 
     /**
-     * Get the author of the article.
+     * Relationship: Article belongs to an author (User)
      */
     public function author()
     {
@@ -40,11 +42,10 @@ class Article extends Model
     }
 
     /**
-     * Get the comments for the article.
+     * Relationship: Article has many comments
      */
     public function comments()
     {
         return $this->hasMany(Comment::class);
     }
 }
-
