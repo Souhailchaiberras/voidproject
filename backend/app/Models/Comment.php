@@ -35,5 +35,11 @@ class Comment extends Model
     {
         return $this->belongsTo(User::class);
     }
+   
+
+   public function setContentAttribute($value)
+   {
+    $this->attributes['content'] = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+   }
 }
 

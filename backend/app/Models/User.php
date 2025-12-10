@@ -7,11 +7,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-
+use Illuminate\Support\Facades\Hash;
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
-
+     public function setPasswordAttribute($value)
+{
+    $this->attributes['password'] = Hash::make($value);
+}
     /**
      * The attributes that are mass assignable.
      *
@@ -56,5 +59,14 @@ class User extends Authenticatable
     public function comments()
     {
         return $this->hasMany(Comment::class);
+    }
+ protected function password(): Attribute
+    {
+    return new Attribute(
+        null, // getter pas utilisé
+        function ($value) {
+            return Hash::make($value);
+        }
+    );
     }
 }
