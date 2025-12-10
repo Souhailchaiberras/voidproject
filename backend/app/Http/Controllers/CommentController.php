@@ -27,15 +27,16 @@ class CommentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'article_id' => 'required|exists:articles,id',
-            'user_id' => 'required|exists:users,id',
-            'content' => 'required|string',
-        ]);
-
+    'article_id' => 'required|exists:articles,id',
+    'user_id' => 'required|exists:users,id',
+    'content' => 'required|string',
+    ]);
+        $validated['content'] = htmlspecialchars($validated['content'], ENT_QUOTES, 'UTF-8');
         $comment = Comment::create($validated);
         $comment->load('user');
 
-        return response()->json($comment, 201);
+      return response()->json($comment, 201);
+
     }
 
     /**
@@ -65,13 +66,15 @@ class CommentController extends Controller
     {
         $comment = Comment::findOrFail($id);
 
-        $validated = $request->validate([
-            'content' => 'required|string',
-        ]);
+       $validated = $request->validate([
+    'content' => 'required|string',
+         ]);
+           $validated['content'] = htmlspecialchars($validated['content'], ENT_QUOTES, 'UTF-8');
 
-        $comment->update($validated);
+          $comment->update($validated);
 
-        return response()->json($comment);
+         return response()->json($comment);
+
     }
 }
 
